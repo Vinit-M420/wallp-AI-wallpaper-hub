@@ -1,5 +1,5 @@
 import { AnimatedShinyText } from "@/components/ui/animated-shiny-text";
-import { ArrowRightIcon } from "lucide-react";
+import { ArrowRightIcon, Sparkles } from "lucide-react";
 import Link from "next/link";
 
 export default function Hero() {
@@ -7,11 +7,13 @@ export default function Hero() {
     <div className="relative mx-auto mt-32 flex flex-col  w-screen z-100 gap-10">
       <div className="flex flex-col gap-10 items-center justify-center">
         <div className="group text-xs inline-flex items-center justify-center flex-nowrap rounded-full 
-        border border-gray-200 bg-gray-950/10 px-3 py-1 transition-all hover:bg-gray-950/20 
-        dark:border-gray-800 dark:bg-gray-50/10 dark:hover:bg-gray-50/20 w-fit">
-          <AnimatedShinyText className="inline-flex items-center justify-center cursor-pointer
-          transition ease-out hover:text-neutral-600 hover:duration-300 hover:dark:text-neutral-400">
-            <span>✨ Limited Time Offer</span>
+        border border-amber-400 bg-amber-50 px-3 py-1 transition-all hover:bg-amber-100 shadow-[0_0_20px_2px] shadow-amber-400/40
+        dark:bg-amber-400/10 dark:hover:bg-amber-400/20 w-fit">
+          {/* Outside the shiny text, which is see-through and would fade it */}
+          <Sparkles aria-hidden className="mr-1.5 size-3.5 fill-current text-amber-500 dark:text-amber-400" />
+          <AnimatedShinyText className="inline-flex items-center justify-center cursor-pointer font-medium
+          text-amber-950/75 dark:text-amber-100/75 transition ease-out hover:text-amber-950 hover:duration-300 dark:hover:text-amber-100">
+            <span>Limited Time Offer</span>
             <ArrowRightIcon className="ml-1 size-3 transition-transform duration-300 ease-in-out group-hover:translate-x-0.5" />
           </AnimatedShinyText>
         </div>

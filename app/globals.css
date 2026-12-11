@@ -63,11 +63,10 @@
     }
   }}
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Follows the site's theme toggle, like every dark: utility */
+.dark {
+  --background: #0a0a0a;
+  --foreground: #ededed;
 }
 
 body {
@@ -90,6 +89,16 @@ body {
 .animate-fade-in {
   animation: fade-in 0.6s ease-out forwards;
   animation-delay: var(--animation-delay, 0ms);
+}
+
+/* New wallpaper wipes up over the previous one in the try-on phone */
+@keyframes wallpaper-wipe {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
 }
 
 ::view-transition-old(root), ::view-transition-new(root) {
