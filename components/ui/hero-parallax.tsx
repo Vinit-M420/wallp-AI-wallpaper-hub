@@ -10,6 +10,16 @@ import {
 import { cn } from "@/lib/utils";
 import Image from "next/image";
 
+// Scroll progress at which the rows are flat and stop dropping.
+const SETTLE_AT = 0.5;
+// Starting offset that places the rows behind the hero text.
+const START_Y = -700;
+// How far the rows drop, relative to the section height. Keep the drop shorter
+// than the scroll distance to SETTLE_AT, or the rows will move against the scroll.
+const DROP_RATIO = 0.6;
+// Sideways travel: two cards plus their gaps.
+const DESKTOP_SLIDE = 680;
+const MOBILE_SLIDE = 520;
 
 export const HeroParallax = ({
   wallpapers,
@@ -21,50 +31,49 @@ export const HeroParallax = ({
 }) => {
   const firstRow = wallpapers.slice(0, 6);
   const secondRow = wallpapers.slice(4, 10);
-  const ref = React.useRef(null);
+  const ref = React.useRef<HTMLDivElement>(null);
+  // Track the section for as long as any of it is on screen.
   const { scrollYProgress } = useScroll({
     target: ref,
-    offset: ["start start", "end start"],
+    offset: ["start end", "end start"],
   });
 
   const [isMobile, setIsMobile] = React.useState(false);
-  
+  const [sectionHeight, setSectionHeight] = React.useState(0);
+
   React.useEffect(() => {
-      const handleResize = () => {
-        setIsMobile(window.innerWidth < 768); // Mobile breakpoint at 768px
-      };
-      handleResize(); // Check on mount
-      window.addEventListener("resize", handleResize);
-      return () => window.removeEventListener("resize", handleResize);
+    const section = ref.current;
+    if (!section) return;
+    const measure = () => {
+      setIsMobile(window.innerWidth < 768); // Mobile breakpoint at 768px
+      setSectionHeight(section.offsetHeight);
+    };
+    measure(); // Check on mount
+    const observer = new ResizeObserver(measure);
+    observer.observe(section);
+    return () => observer.disconnect();
   }, []);
 
-  const springConfig = { stiffness: 300, damping: 30, bounce: 100 };
+  // One spring drives the tilt, fade and slide so they stay in sync.
+  const progress = useSpring(scrollYProgress, {
+    stiffness: 120,
+    damping: 28,
+    restDelta: 0.0005,
+  });
 
-  const translateX = useSpring(
-    useTransform(scrollYProgress, [0, 1], [0, 1000]),
-    springConfig
-  );
-  const translateXReverse = useSpring(
-    useTransform(scrollYProgress, [0, 1], [0, -1000]),
-    springConfig
-  );
-  const rotateX = useSpring(
-    useTransform(scrollYProgress, [0, 0.2], [15, 0]),
-    springConfig
-  );
-  const opacity = useSpring(
-    useTransform(scrollYProgress, [0, 0.2], [0.2, 1]),
-    springConfig
-  );
-  const rotateZ = useSpring(
-    useTransform(scrollYProgress, [0, 0.2], [20, 0]),
-    springConfig
-  );
-  const translateY = useSpring(
-    useTransform(scrollYProgress, [0, 0.2], [-700, 500]),
-    springConfig
-  );
+  const slide = isMobile ? MOBILE_SLIDE : DESKTOP_SLIDE;
+  const translateX = useTransform(progress, [0, 1], [0, slide]);
+  const translateXReverse = useTransform(progress, [0, 1], [0, -slide]);
+  const rotateX = useTransform(progress, [0, SETTLE_AT], [15, 0]);
+  const rotateZ = useTransform(progress, [0, SETTLE_AT], [20, 0]);
+  const opacity = useTransform(progress, [0.1, 0.4], [0.2, 1]);
 
+  // Not sprung: lagging behind the scroll would make the rows bob up and down.
+  const translateY = useTransform(
+    scrollYProgress,
+    [0, SETTLE_AT],
+    [START_Y, START_Y + sectionHeight * DROP_RATIO]
+  );
 
   return (
     <div
