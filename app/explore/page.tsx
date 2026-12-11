@@ -1,48 +1,36 @@
-"use client";
-import { ImgPopUp } from "@/components/img_popup";
-import { ParallaxScroll } from "@/components/ui/parallax-scroll";
-import { TypingAnimation } from "@/components/ui/typing-animation"
-import { useImagePopupStore } from "../store";
+import { SiteFooter } from "@/components/footer";
+import { TypingAnimation } from "@/components/ui/typing-animation";
+import { WallpaperGallery } from "@/components/wallpaper-gallery";
 
 export default function Explore() {
-  const { isOpen } = useImagePopupStore();
-  
   return (
-  <div>
-    <div className="font-sans grid grid-rows items-center justify-items-center min-h-screen 
-    dark:bg-black bg-white overflow-y-scroll no-scrollbar pt-20">
-      <h2 className="inline-block bg-gradient-to-br dark:from-white text-center 
-          from-black from-30% dark:to-white/40 to-black/40 bg-clip-text pt-12 
-          text-2xl font-medium tracking-tighter text-transparent md:text-balance 
-            md:text-4xl lg:text-6xl translate-y-[-1rem] animate-fade-in opacity-0 
-          [--animation-delay:200ms]">
+    <div className="min-h-screen bg-white pt-20 font-sans dark:bg-black">
+      <header className="px-4 pb-8 pt-12 text-center">
+        <h1
+          className="inline-block bg-gradient-to-br from-black from-30% to-black/40 bg-clip-text pb-1 text-4xl font-medium tracking-tighter
+          text-transparent dark:from-white dark:to-white/40 lg:text-6xl"
+        >
           Explore Collection
-      </h2>
-      <ParallaxScroll images={images} />
-        <TypingAnimation 
-        className="inline-block bg-gradient-to-br dark:from-white text-center 
-          from-black from-30% dark:to-white/40 to-black/40 bg-clip-text 
-          text-md font-medium tracking-tighter text-transparent md:text-balance 
-          md:text-xl lg:text-3xl my-10" startOnView>
-            More Soon to Come
-        </TypingAnimation>
-    </div>
-    
-    { isOpen && <ImgPopUp  />}    
-  </div>
-)}
+        </h1>
+        <p className="mt-4 text-base text-gray-600 dark:text-gray-400 md:text-lg">
+          Find one by color, then see it on a phone before you download it.
+        </p>
+      </header>
 
-const images = [
-  { title: "Grand Canyon", imgSrc: "/grandcanyon.png" },
-  { title: "Bengal Tiger", imgSrc: "/bengaltiger.png" },
-  { title: "Breath of the Wild", imgSrc: "/botw.png" },
-  { title: "Iceland Black Beach", imgSrc: "/iceland-black-beach.png" },
-  { title: "Metro", imgSrc: "/metro.jpg" },
-  { title: "New York City", imgSrc: "/nyc.png" },
-  { title: "Porsche", imgSrc: "/porsche.png" },
-  { title: "Snow Landscape", imgSrc: "/snow.png" },
-  { title: "Tea Plantation", imgSrc: "/teaplantation.png" },
-  { title: "Mustang", imgSrc: "/mustang.png" },
-  { title: "New York City Night", imgSrc: "/nyclit.png" },
-  { title: "Hong Kong", imgSrc: "/hongkong.png" }
-];
+      <main>
+        <WallpaperGallery />
+        <div className="pb-16 text-center">
+          <TypingAnimation
+            className="inline-block bg-gradient-to-br from-black from-30% to-black/40 bg-clip-text text-md font-medium tracking-tighter
+            text-transparent dark:from-white dark:to-white/40 md:text-xl lg:text-3xl"
+            startOnView
+          >
+            More Soon to Come
+          </TypingAnimation>
+        </div>
+      </main>
+
+      <SiteFooter />
+    </div>
+  );
+}
