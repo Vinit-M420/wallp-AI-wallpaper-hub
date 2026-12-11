@@ -1,8 +1,7 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useRef } from "react"
 import { Moon, Sun } from "lucide-react"
-import { flushSync } from "react-dom"
 
 import { cn } from "@/lib/utils"
 
@@ -16,36 +15,28 @@ export const AnimatedThemeToggler = ({
   duration = 400,
   ...props
 }: AnimatedThemeTogglerProps) => {
-  const [isDark, setIsDark] = useState(false)
   const buttonRef = useRef<HTMLButtonElement>(null)
-
-  useEffect(() => {
-    const updateTheme = () => {
-      setIsDark(document.documentElement.classList.contains("dark"))
-    }
-
-    updateTheme()
-
-    const observer = new MutationObserver(updateTheme)
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["class"],
-    })
-
-    return () => observer.disconnect()
-  }, [])
 
   const toggleTheme = useCallback(async () => {
     if (!buttonRef.current) return
 
-    await document.startViewTransition(() => {
-      flushSync(() => {
-        const newTheme = !isDark
-        setIsDark(newTheme)
-        document.documentElement.classList.toggle("dark")
-        localStorage.setItem("theme", newTheme ? "dark" : "light")
-      })
-    }).ready
+    const applyTheme = () => {
+      const isDark = document.documentElement.classList.toggle("dark")
+      try {
+        // Read back by the script in app/layout.tsx
+        localStorage.setItem("theme", isDark ? "dark" : "light")
+      } catch {
+        // Storage is blocked: the theme still changes for this visit
+      }
+    }
+
+    // Older browsers switch without the animation
+    if (!document.startViewTransition) {
+      applyTheme()
+      return
+    }
+
+    await document.startViewTransition(applyTheme).ready
 
     const { top, left, width, height } =
       buttonRef.current.getBoundingClientRect()
@@ -69,7 +60,7 @@ export const AnimatedThemeToggler = ({
         pseudoElement: "::view-transition-new(root)",
       }
     )
-  }, [isDark, duration])
+  }, [duration])
 
   return (
     <button
@@ -78,7 +69,9 @@ export const AnimatedThemeToggler = ({
       className={cn(className)}
       {...props}
     >
-      {isDark ? <Sun /> : <Moon />}
+      {/* Chosen by CSS so the icon is right before React loads */}
+      <Sun className="hidden dark:block" />
+      <Moon className="dark:hidden" />
       <span className="sr-only">Toggle theme</span>
     </button>
   )
