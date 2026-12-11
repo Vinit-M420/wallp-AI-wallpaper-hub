@@ -79,7 +79,7 @@ export default function Navbar() {
     <>
       <header className="fixed top-0 left-0 right-0 z-[99] border-b dark:border-gray-800 border-gray-200 opacity-0 backdrop-blur-[12px] animate-fade-in bg-background/80">
         <div className="max-w-screen mx-auto px-4 sm:px-6 lg:px-8 flex h-[3.5rem] items-center justify-between dark:text-white text-black">
-          <Link className="text-lg flex gap-2 items-center font-bold" href="/">
+          <Link className="flex gap-2 items-center" href="/">
             <Image
               src="/wplogo-white.png"
               alt="wp"
@@ -96,9 +96,10 @@ export default function Navbar() {
               className="rounded-xl dark:hidden block"
               priority
             />
-            <p>wallp</p>
+            <p className="text-2xl font-semibold tracking-tighter">wallp</p>
           </Link>
-          <div className="hidden md:flex gap-5 ml-auto h-full items-center">
+          {/* Pages without the hamburger menu need these on mobile too */}
+          <div className={cn("gap-5 ml-auto h-full items-center", showHamburger ? "hidden md:flex" : "flex")}>
             <Link
               href="/login"
               className="dark:bg-neutral-700 bg-neutral-300 rounded-2xl text-sm px-4 py-2 dark:hover:bg-neutral-700/80 hover:bg-neutral-300/80 transition-colors duration-200"
@@ -131,7 +132,7 @@ export default function Navbar() {
             )}
           >
             <div className="container flex h-[3.5rem] items-center justify-between px-4 sm:px-6 lg:px-8 border-b dark:border-gray-800 border-gray-200">
-              <Link className="text-lg flex gap-2 items-center font-bold" href="/">
+              <Link className="flex gap-2 items-center" href="/">
                 <Image
                   src="/wplogo-white.png"
                   alt="wp"
@@ -148,7 +149,7 @@ export default function Navbar() {
                   className="rounded-xl dark:hidden block"
                   priority
                 />
-                <p>wallp</p>
+                <p className="text-2xl font-semibold tracking-tighter">wallp</p>
               </Link>
               <button className="md:hidden cursor-pointer hover:text-gray-400 transition-color duration-300"
                 onClick={() => setHamburgerMenuIsOpen((open) => !open)}

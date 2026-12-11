@@ -43,7 +43,7 @@ export function SiteFooter() {
                 src="/wplogo-white.png"
                 className="hidden h-8 w-8 rounded-xl dark:block"
               />
-              <span className="text-2xl font-semibold text-black dark:text-white">
+              <span className="text-2xl font-semibold tracking-tighter text-black dark:text-white">
                 wallp
               </span>
             </Link>
